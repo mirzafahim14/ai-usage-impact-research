@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "AI Use and Perceived Productivity Outcomes: An Explainable Machine Learning Comparison of Students and Professionals"
+type: software
+authors:
+  - family-names: "AUTHOR-1-FAMILY"
+    given-names: "AUTHOR-1-GIVEN"
+    affiliation: "Department of Computer Science and Engineering, University of XXXX"
+version: "1.0.0"
+date-released: "2026-12-06"
+license: MIT
+repository-code: "https://github.com/USERNAME/REPO"

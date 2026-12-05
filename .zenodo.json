@@ -1,0 +1,9 @@
+{
+  "title": "AI Use and Perceived Productivity Outcomes: code, aggregate results and manuscript",
+  "upload_type": "software",
+  "description": "Code, aggregate results and LaTeX manuscript for a cross-sectional survey study comparing students and professionals on four self-reported AI-related outcomes. Associations only; no causal claims. Row-level data not included.",
+  "creators": [{"name": "AUTHOR-1-FAMILY, AUTHOR-1-GIVEN", "affiliation": "University of XXXX"}],
+  "license": "MIT",
+  "keywords": ["generative AI", "perceived productivity", "explainable machine learning", "nested cross-validation"],
+  "access_right": "open"
+}
