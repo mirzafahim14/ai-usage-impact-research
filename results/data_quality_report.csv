@@ -1,0 +1,16 @@
+flag,type,n,pct_of_records,action
+IMPOSSIBLE_ai_use_gt_24h,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+IMPOSSIBLE_workstudy_gt_24h,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+IMPOSSIBLE_negative_value,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+IMPOSSIBLE_age_lt5_or_gt120,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+IMPOSSIBLE_score_out_of_scale,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+IMPOSSIBLE_time_saved_gt_168,exclusion rule (impossible),0,0.0,EXCLUDED from all analyses
+review_minor_age_lt18,review only,19,6.6,retained in primary analysis; tested in sensitivity analyses
+review_age_gt80,review only,2,0.69,retained in primary analysis; tested in sensitivity analyses
+review_minor_with_degree,review only,7,2.43,retained in primary analysis; tested in sensitivity analyses
+review_ai_use_gt_16h,review only,1,0.35,retained in primary analysis; tested in sensitivity analyses
+review_workstudy_gt_16h,review only,1,0.35,retained in primary analysis; tested in sensitivity analyses
+review_ai_use_gt_workstudy,review only,23,7.99,retained in primary analysis; tested in sensitivity analyses
+review_income_gt_p99,review only,3,1.04,retained in primary analysis; tested in sensitivity analyses
+review_ai_cost_gt_p99,review only,2,0.69,retained in primary analysis; tested in sensitivity analyses
+PLAUSIBILITY_RULE_hours_gt_limit,"pre-specified-for-analysis rule (post-hoc, disclosed)",2,0.69,"EXCLUDED from the PRIMARY analysis; kept in the full-sample comparison (primary_vs_full_sample.csv, sensitivity)"

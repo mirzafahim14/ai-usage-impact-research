@@ -1,0 +1,5 @@
+outcome,n,outer_strategy,smallest_stratum,outer_folds,outer_repeats,inner_folds,inner_strategy
+Productivity_Score,272,User_Type x target bin,43,5,5,3,plain shuffled KFold on outer-training rows
+Accuracy_Rating,272,User_Type x target bin,8,5,5,3,plain shuffled KFold on outer-training rows
+Satisfaction_Score,279,User_Type x target bin,38,5,5,3,plain shuffled KFold on outer-training rows
+Time_Saved_Hours_Per_Week,276,User_Type x target bin,35,5,5,3,plain shuffled KFold on outer-training rows

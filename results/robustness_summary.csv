@@ -1,0 +1,17 @@
+outcome,finding,share_of_data_scenarios,share_of_seed_cv_configs,verdict
+Productivity_Score,Predictive gain >= 10% over baseline,1.0,1.0,Robust
+Productivity_Score,No practical predictive gain (<= 2%),0.0,0.0,Sensitive / not supported
+Productivity_Score,Positive adjusted usage slope (95% CI above 0),1.0,,Robust
+Productivity_Score,Usage slope compatible with zero (95% CI contains 0),0.0,,Sensitive / not supported
+Accuracy_Rating,Predictive gain >= 10% over baseline,0.0,0.0,Sensitive / not supported
+Accuracy_Rating,No practical predictive gain (<= 2%),1.0,1.0,Robust
+Accuracy_Rating,Positive adjusted usage slope (95% CI above 0),0.0,,Sensitive / not supported
+Accuracy_Rating,Usage slope compatible with zero (95% CI contains 0),1.0,,Robust
+Satisfaction_Score,Predictive gain >= 10% over baseline,0.07692307692307693,0.0,Sensitive / not supported
+Satisfaction_Score,No practical predictive gain (<= 2%),0.23076923076923078,0.0,Sensitive / not supported
+Satisfaction_Score,Positive adjusted usage slope (95% CI above 0),0.9230769230769231,,Robust
+Satisfaction_Score,Usage slope compatible with zero (95% CI contains 0),0.07692307692307693,,Sensitive / not supported
+Time_Saved_Hours_Per_Week,Predictive gain >= 10% over baseline,1.0,1.0,Robust
+Time_Saved_Hours_Per_Week,No practical predictive gain (<= 2%),0.0,0.0,Sensitive / not supported
+Time_Saved_Hours_Per_Week,Positive adjusted usage slope (95% CI above 0),1.0,,Robust
+Time_Saved_Hours_Per_Week,Usage slope compatible with zero (95% CI contains 0),0.0,,Sensitive / not supported

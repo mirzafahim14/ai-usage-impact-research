@@ -1,0 +1,8 @@
+model,search_space,trials_per_outer_fold,sampler,objective,inner_folds
+Ridge,"alpha: log-uniform [1e-3, 1e3]",20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+RandomForest,"n_estimators fixed 250; max_depth {None,4,6,8,12}; min_samples_leaf int [1,8]; max_features {sqrt,0.5,0.8,1.0}",20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+ExtraTrees,"n_estimators fixed 250; max_depth {None,4,6,8,12}; min_samples_leaf int [1,8]; max_features {sqrt,0.5,0.8,1.0}",20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+HistGradientBoosting,"max_iter {100..300 step 50}; learning_rate log-uniform [0.02,0.2]; max_leaf_nodes int [7,31]; min_samples_leaf int [5,25]; l2_regularization log-uniform [1e-5,10]",20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+Ordinal_FH,"C (inverse L2 strength): log-uniform [1e-3, 1e2]; objective = inner-CV ordinal MAE of the median-level prediction",20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+Ordinal_FH_balanced,as Ordinal_FH with class_weight='balanced' in every binary split,20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3
+Ordinal_FH_oversample,as Ordinal_FH with random oversampling of minority levels inside the training fold (not SMOTE; no synthetic rows),20,TPE (seed = 42 + outer split index; startup trials = 6),mean inner-CV MAE (ordinal MAE for Ordinal_* models),3

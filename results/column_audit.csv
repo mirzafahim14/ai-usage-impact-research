@@ -1,0 +1,20 @@
+column,expected,present,dtype,missing_n,missing_pct,n_unique,text_formatted_numeric_n,examples
+User_ID,id,True,object,0,0.0,288,,
+Age,numeric,True,object,23,7.67,52,14.0,16 yrs; 23 yrs; 21 yrs; 47 yrs; 25 yrs
+Gender,cat,True,object,10,3.33,11,,
+Country,cat,True,object,10,3.33,20,,
+User_Type,cat,True,object,0,0.0,2,,
+Education_Level,cat,True,object,13,4.33,16,,
+Profession,cat,True,object,15,5.0,126,,
+Monthly_Income,numeric,True,object,10,3.33,233,6.0,"$874 ; $98 ; $1,884 ; $3,462 ; $0 "
+AI_Tool,cat,True,object,11,3.67,16,,
+AI_Purpose,cat,True,object,13,4.33,8,,
+AI_Usage_Hours_Per_Day,numeric,True,object,7,2.33,89,22.0,2 hrs; 1 hrs; 1.6 hrs; 1.7 hrs; 2.2 hrs
+Tasks_Performed,text,True,object,18,6.0,270,,
+Monthly_AI_Cost,numeric,True,object,12,4.0,12,15.0,$0 ; $30 ; $25 ; $50 ; $20 
+Productivity_Score,numeric,True,float64,16,5.33,73,0.0,
+Accuracy_Rating,numeric,True,float64,15,5.0,4,0.0,
+Satisfaction_Score,numeric,True,float64,7,2.33,8,0.0,
+Time_Saved_Hours_Per_Week,numeric,True,object,10,3.33,133,18.0,3.2 hrs; 2.2 hrs; 2.6 hrs; 4.1 hrs; 2.9 hrs
+Work_or_Study_Hours_Per_Day,numeric,True,object,9,3.0,93,12.0,8.4 hrs; 7.6 hrs; 4.5 hrs; 8.7 hrs; 7.4 hrs
+Would_Recommend,cat,True,object,5,1.67,3,,

@@ -1,0 +1,20 @@
+Variable,Original N,Missing N (raw),Missing % (raw),"Missing N (primary, after cleaning)",Missing % (primary),Unique Values (raw),Unique Values (primary),Data Type,Role / Cleaning Decision,Reason,Evidence (computed from data)
+User_ID,300,0,0.0,0,0.0,288,286,object,EXCLUDED from models,Identifier with no scientific content. Used only to document duplicates.,
+Age,300,23,7.67,23,8.04,52,42,object,PREDICTOR (numeric),"Plausible covariate; median-imputed inside each training fold. Ages <18 (minors) and >80 are flagged, kept in primary analysis, dropped in sensitivity scenarios.",
+Gender,300,10,3.33,10,3.5,11,4,object,PREDICTOR (categorical),Labels harmonised; rare levels pooled inside models. Sparse level (Non-binary) cannot support inference.,
+Country,300,10,3.33,10,3.5,20,12,object,SENSITIVITY ONLY,Many levels with small n; adding it risks overfitting. Evaluated in a documented sensitivity scenario.,12 countries; 1 with fewer than 10 respondents (smallest n=6)
+User_Type,300,0,0.0,0,0.0,2,2,object,PREDICTOR + grouping factor,Defines the Student/Professional comparison. Confounded with education and purpose (see categorical tests).,
+Education_Level,300,13,4.33,12,4.2,16,6,object,PREDICTOR (categorical),"Labels harmonised. Some levels occur in only one group, so group effects cannot be separated from education.",
+Profession,300,15,5.0,14,4.9,126,125,object,EXCLUDED from models,High-cardinality and nested within User_Type (redundant); would encode group membership.,125 distinct values; 125 of 126 values occur in only one user type (strongly nested in User_Type)
+Monthly_Income,300,10,3.33,10,3.5,233,229,object,EXCLUDED from models; descriptive only,"Currency/period undocumented, extreme right skew, country-dependent; high missingness risk for modelling.",skewness=16.0; max=250000; zero values=34; currency/period not documented in the file
+AI_Tool,300,11,3.67,9,3.15,16,8,object,PREDICTOR (categorical),"Alias labels merged (e.g., Google Gemini -> Gemini). Rare tools pooled inside models.",
+AI_Purpose,300,13,4.33,13,4.55,8,8,object,PREDICTOR (categorical),Strongly structured by User_Type (some purposes occur in one group only).,
+AI_Usage_Hours_Per_Day,300,7,2.33,7,2.45,89,74,object,PRIMARY EXPOSURE / PREDICTOR (numeric),Text units parsed; >16 h/day excluded by the disclosed post-hoc plausibility rule; full-sample comparison reported.,
+Tasks_Performed,300,18,6.0,17,5.94,270,268,object,EXCLUDED from primary models,Free text with near-unique values. A crude engineered task-count feature has no theoretical basis; it is tested only as an exploratory sensitivity scenario.,"268 unique texts for 269 non-missing rows; engineered task count (commas+1) Spearman rho with outcomes: Productivity=-0.02, Accuracy=-0.14, Satisfaction=-0.07, Time=-0.04"
+Monthly_AI_Cost,300,12,4.0,12,4.2,12,7,object,EXCLUDED from models; descriptive only,"Currency undocumented, skewed, and plausibly a consequence of usage (endogenous).",skewness=2.5; max=100; zero values=147; currency/period not documented in the file
+Productivity_Score,300,16,5.33,14,4.9,73,73,float64,OUTCOME,Self-rated; analysed on its own valid N.,
+Accuracy_Rating,300,15,5.0,14,4.9,4,4,float64,OUTCOME (ordinal),Few ordered levels; ordinal analyses accompany regression.,
+Satisfaction_Score,300,7,2.33,7,2.45,8,8,float64,OUTCOME,Self-rated; analysed on its own valid N.,
+Time_Saved_Hours_Per_Week,300,10,3.33,10,3.5,133,119,object,OUTCOME,Self-reported hours; evaluated in original units.,
+Work_or_Study_Hours_Per_Day,300,9,3.0,9,3.15,93,81,object,PREDICTOR (numeric),>16 h/day excluded by the plausibility rule; strongly differs by User_Type.,
+Would_Recommend,300,5,1.67,5,1.75,3,3,object,EXCLUDED from models,Measured after use and conceptually downstream of satisfaction (circular/leakage risk).,"Spearman rho with outcomes: Productivity=+0.37, Accuracy=+0.31, Satisfaction=+0.51, Time=+0.21"

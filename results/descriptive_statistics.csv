@@ -1,0 +1,55 @@
+variable,type,level,n,percent,mean,sd,median,iqr,min,max,skew,missing_n
+Age,numeric,,263,,30.05703422053232,12.33070772513246,27.0,13.0,16.0,97.0,1.9468269042488442,23
+Monthly_Income,numeric,,276,,2356.228260869565,15106.982572983752,523.5,1539.0,0.0,250000.0,16.048872289350548,10
+AI_Usage_Hours_Per_Day,numeric,,279,,2.868817204301075,2.1588688665623716,2.0,2.7,0.5,9.9,1.2957653859545213,7
+Monthly_AI_Cost,numeric,,274,,9.872262773722628,13.929509771709398,0.0,20.0,0.0,100.0,2.521262470314258,12
+Productivity_Score,numeric,,272,,5.239338235294118,1.8271921887882594,5.0,2.6,1.6,10.0,0.3818429825790527,14
+Accuracy_Rating,numeric,,272,,3.4154411764705883,0.8591919894620795,3.5,1.0,2.0,5.0,-0.13893063038130535,14
+Satisfaction_Score,numeric,,279,,6.132616487455197,1.5221307362668741,6.0,2.0,3.0,10.0,0.2228584083977439,7
+Time_Saved_Hours_Per_Week,numeric,,276,,5.815217391304348,4.129061564946038,5.0,5.0,0.0,19.4,0.8882055983120455,10
+Work_or_Study_Hours_Per_Day,numeric,,277,,7.19927797833935,1.8441838220604587,7.2,2.4000000000000004,2.1,12.4,0.13891395743150148,9
+User_Type,categorical,Student,150,52.44755244755245,,,,,,,,0
+User_Type,categorical,Professional,136,47.55244755244755,,,,,,,,0
+Gender,categorical,Male,145,50.6993006993007,,,,,,,,10
+Gender,categorical,Female,115,40.20979020979021,,,,,,,,10
+Gender,categorical,Other,15,5.244755244755245,,,,,,,,10
+Gender,categorical,(missing),10,3.4965034965034967,,,,,,,,10
+Gender,categorical,Non-binary,1,0.34965034965034963,,,,,,,,10
+Education_Level,categorical,Bachelor's,74,25.874125874125873,,,,,,,,12
+Education_Level,categorical,Undergraduate,63,22.027972027972027,,,,,,,,12
+Education_Level,categorical,Master's,52,18.181818181818183,,,,,,,,12
+Education_Level,categorical,High School,46,16.083916083916083,,,,,,,,12
+Education_Level,categorical,Diploma,24,8.391608391608392,,,,,,,,12
+Education_Level,categorical,PhD,15,5.244755244755245,,,,,,,,12
+Education_Level,categorical,(missing),12,4.195804195804196,,,,,,,,12
+AI_Tool,categorical,ChatGPT,119,41.60839160839161,,,,,,,,9
+AI_Tool,categorical,Gemini,38,13.286713286713287,,,,,,,,9
+AI_Tool,categorical,Microsoft Copilot,33,11.538461538461538,,,,,,,,9
+AI_Tool,categorical,Claude,31,10.839160839160838,,,,,,,,9
+AI_Tool,categorical,Perplexity,23,8.041958041958042,,,,,,,,9
+AI_Tool,categorical,Grammarly,14,4.895104895104895,,,,,,,,9
+AI_Tool,categorical,Meta AI,10,3.4965034965034967,,,,,,,,9
+AI_Tool,categorical,DeepSeek,9,3.1468531468531467,,,,,,,,9
+AI_Tool,categorical,(missing),9,3.1468531468531467,,,,,,,,9
+AI_Purpose,categorical,Coding,65,22.727272727272727,,,,,,,,13
+AI_Purpose,categorical,Writing,49,17.132867132867133,,,,,,,,13
+AI_Purpose,categorical,Studying,38,13.286713286713287,,,,,,,,13
+AI_Purpose,categorical,Research,37,12.937062937062937,,,,,,,,13
+AI_Purpose,categorical,Content Creation,28,9.79020979020979,,,,,,,,13
+AI_Purpose,categorical,Data Analysis,25,8.741258741258742,,,,,,,,13
+AI_Purpose,categorical,Customer Support,20,6.993006993006993,,,,,,,,13
+AI_Purpose,categorical,(missing),13,4.545454545454546,,,,,,,,13
+AI_Purpose,categorical,Office Work,11,3.8461538461538463,,,,,,,,13
+Country,categorical,India,43,15.034965034965035,,,,,,,,10
+Country,categorical,United States,34,11.888111888111888,,,,,,,,10
+Country,categorical,Canada,30,10.48951048951049,,,,,,,,10
+Country,categorical,Pakistan,28,9.79020979020979,,,,,,,,10
+Country,categorical,United Kingdom,26,9.090909090909092,,,,,,,,10
+Country,categorical,Brazil,26,9.090909090909092,,,,,,,,10
+Country,categorical,Philippines,24,8.391608391608392,,,,,,,,10
+Country,categorical,Australia,20,6.993006993006993,,,,,,,,10
+Country,categorical,Nigeria,16,5.594405594405594,,,,,,,,10
+Country,categorical,Germany,13,4.545454545454546,,,,,,,,10
+Country,categorical,France,10,3.4965034965034967,,,,,,,,10
+Country,categorical,(missing),10,3.4965034965034967,,,,,,,,10
+Country,categorical,Kenya,6,2.097902097902098,,,,,,,,10

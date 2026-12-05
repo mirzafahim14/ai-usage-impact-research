@@ -1,0 +1,135 @@
+{
+  "run_datetime": "2026-11-27T17:41:52",
+  "fast_mode": false,
+  "seed": 42,
+  "dataset_file": "AI_Usage_and_Impact_on_Students_and_Professionals.csv",
+  "raw_shape": [
+    300,
+    19
+  ],
+  "primary_shape": [
+    286,
+    20
+  ],
+  "versions": {
+    "python": "3.13.18",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "statsmodels": "0.15.0",
+    "scikit-learn": "1.6.1",
+    "matplotlib": "3.10.0",
+    "shap": "0.54.1",
+    "optuna": "5.1.0",
+    "joblib": "1.6.0"
+  },
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "cpu_count": 2,
+  "parallel_workers": 2,
+  "config": {
+    "outer_folds": 5,
+    "outer_repeats": 5,
+    "inner_folds": 3,
+    "optuna_trials_per_model_per_fold": 20,
+    "optuna_sampler": "TPE (seeded)",
+    "permutation_repeats": 5,
+    "sensitivity_repeats": 3,
+    "n_boot": 5000,
+    "n_perm": 10000,
+    "practical_threshold_vs_dummy_pct": 10.0,
+    "practical_threshold_vs_model_pct": 2.0
+  },
+  "splitting": [
+    {
+      "outcome": "Productivity_Score",
+      "n": 272,
+      "outer_strategy": "User_Type x target bin",
+      "smallest_stratum": 43,
+      "outer_folds": 5,
+      "outer_repeats": 5,
+      "inner_folds": 3,
+      "inner_strategy": "plain shuffled KFold on outer-training rows"
+    },
+    {
+      "outcome": "Accuracy_Rating",
+      "n": 272,
+      "outer_strategy": "User_Type x target bin",
+      "smallest_stratum": 8,
+      "outer_folds": 5,
+      "outer_repeats": 5,
+      "inner_folds": 3,
+      "inner_strategy": "plain shuffled KFold on outer-training rows"
+    },
+    {
+      "outcome": "Satisfaction_Score",
+      "n": 279,
+      "outer_strategy": "User_Type x target bin",
+      "smallest_stratum": 38,
+      "outer_folds": 5,
+      "outer_repeats": 5,
+      "inner_folds": 3,
+      "inner_strategy": "plain shuffled KFold on outer-training rows"
+    },
+    {
+      "outcome": "Time_Saved_Hours_Per_Week",
+      "n": 276,
+      "outer_strategy": "User_Type x target bin",
+      "smallest_stratum": 35,
+      "outer_folds": 5,
+      "outer_repeats": 5,
+      "inner_folds": 3,
+      "inner_strategy": "plain shuffled KFold on outer-training rows"
+    }
+  ],
+  "base_models": [
+    "Ridge",
+    "RandomForest",
+    "ExtraTrees",
+    "HistGradientBoosting"
+  ],
+  "all_compared_models": [
+    "Dummy",
+    "Ridge",
+    "RandomForest",
+    "ExtraTrees",
+    "HistGradientBoosting",
+    "Stacking",
+    "InnerSelected",
+    "Stacking_NNLS"
+  ],
+  "ordinal_models": [
+    "Dummy_median",
+    "Ordinal_FH",
+    "Ordinal_FH_balanced",
+    "Ordinal_FH_oversample"
+  ],
+  "predictors": [
+    "Age",
+    "AI_Usage_Hours_Per_Day",
+    "Work_or_Study_Hours_Per_Day",
+    "User_Type",
+    "Gender",
+    "Education_Level",
+    "AI_Tool",
+    "AI_Purpose"
+  ],
+  "outcomes": [
+    "Productivity_Score",
+    "Accuracy_Rating",
+    "Satisfaction_Score",
+    "Time_Saved_Hours_Per_Week"
+  ],
+  "valid_n_per_outcome": {
+    "Productivity_Score": 272,
+    "Accuracy_Rating": 272,
+    "Satisfaction_Score": 279,
+    "Time_Saved_Hours_Per_Week": 276
+  },
+  "plausibility_rule": {
+    "applied": true,
+    "limit_hours": 16,
+    "excluded": 2,
+    "post_hoc": true
+  },
+  "runtime_seconds": 6300
+}

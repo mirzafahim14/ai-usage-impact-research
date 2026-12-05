@@ -1,0 +1,9 @@
+outcome,model,status,additivity_max_abs_error,hyperparams_share_of_folds,n_rows,error
+Productivity_Score,RandomForest,OK,1.0658141036401503e-14,0.16,272,
+Productivity_Score,ExtraTrees,OK,1.5987211554602254e-14,0.24,272,
+Accuracy_Rating,RandomForest,OK,2.6645352591003757e-15,0.08,272,
+Accuracy_Rating,ExtraTrees,OK,3.9968028886505635e-15,0.12,272,
+Satisfaction_Score,RandomForest,OK,1.5987211554602254e-14,0.08,279,
+Satisfaction_Score,ExtraTrees,OK,1.687538997430238e-14,0.16,279,
+Time_Saved_Hours_Per_Week,RandomForest,OK,2.842170943040401e-14,0.08,276,
+Time_Saved_Hours_Per_Week,ExtraTrees,OK,4.973799150320701e-14,0.28,276,

@@ -1,0 +1,5 @@
+outcome,model,n_rows_explained,n_features_transformed,shap_columns_match_features,feature_names_have_expected_prefixes,background,spearman_agreement_shap_vs_permutation
+Productivity_Score,RandomForest,272,31,True,True,TreeExplainer tree-path-dependent (no background sample),0.9047619047619048
+Accuracy_Rating,ExtraTrees,272,31,True,True,TreeExplainer tree-path-dependent (no background sample),0.38095238095238104
+Satisfaction_Score,RandomForest,279,31,True,True,TreeExplainer tree-path-dependent (no background sample),0.7142857142857144
+Time_Saved_Hours_Per_Week,RandomForest,276,31,True,True,TreeExplainer tree-path-dependent (no background sample),0.5476190476190477

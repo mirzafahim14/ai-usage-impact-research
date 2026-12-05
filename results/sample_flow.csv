@@ -1,0 +1,14 @@
+step,n
+Raw records,300
+Exact duplicates removed,-12
+Impossible-value exclusions,0
+Full sample (after impossible-value exclusions),288
+Plausibility-rule exclusions (> 16 h/day AI use or work/study),-2
+PRIMARY analysis dataset,286
+  Students,150
+  Professionals,136
+  Records with >=1 review flag (retained),41
+  Valid N: Productivity_Score,272
+  Valid N: Accuracy_Rating,272
+  Valid N: Satisfaction_Score,279
+  Valid N: Time_Saved_Hours_Per_Week,276

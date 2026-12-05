@@ -1,0 +1,9 @@
+outcome,model,mean_R2_shuffled_outcome
+Productivity_Score,Ridge,-0.19134831931169
+Productivity_Score,ExtraTrees,-0.2435430104483422
+Accuracy_Rating,Ridge,-0.15665064686813304
+Accuracy_Rating,ExtraTrees,-0.3662800080747696
+Satisfaction_Score,Ridge,-0.14131916404562492
+Satisfaction_Score,ExtraTrees,-0.26233497702027664
+Time_Saved_Hours_Per_Week,Ridge,-0.10654314225340253
+Time_Saved_Hours_Per_Week,ExtraTrees,-0.3075940587464162

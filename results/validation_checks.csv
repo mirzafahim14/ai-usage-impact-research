@@ -1,0 +1,33 @@
+check,status,detail
+3. Required libraries import,PASS,"{""python"": ""3.13.18"", ""numpy"": ""2.4.6"", ""pandas"": ""2.2.3"", ""scipy"": ""1.16.3"", ""statsmodels"": ""0.15.0"", ""scikit-learn"": ""1.6.1"", ""matplotlib"": ""3.10.0"", ""shap"": ""0.54.1""}"
+Sample flow reconciles (raw - dups - impossible - rule = primary N),PASS,300 - 12 - 0 - 2 = 286
+Plausibility rule applied correctly (no primary record above the limit),PASS,"rule ON; excluded 2; primary max AI-use=9.9, max work/study=12.4"
+Primary-vs-full-sample comparison produced for all 4 outcomes,PASS,4 rows; rule excluded 2 record(s)
+4a. Preprocessing is the first step of every model Pipeline,PASS,prep (impute/scale/one-hot) lives inside sklearn Pipeline objects
+4b. Imputer statistics equal TRAIN-fold medians (not full-data medians),PASS,"fitted=[27.0, 2.3, 7.25] train=[27.0, 2.3, 7.25] full-data=[26.0, 2.0, 7.2]"
+4c. Shuffled-outcome test: no model achieves R2 >= 0.05,PASS,max R2 on shuffled outcome = -0.107
+"5. Ordinal model converged (BFGS and L-BFGS agree, finite SEs)",PASS,model=full_model n=198
+6. SHAP ran for all outcome x tree-model combinations,PASS,8/8 OK
+6b. SHAP additivity (base + sum(SHAP) == prediction),PASS,max abs error=4.97e-14
+Metrics and out-of-fold predictions are finite,PASS,
+7. All figures saved (non-empty PNG files),PASS,53 figures; problems: []
+V3-1. Outer test folds partition the rows exactly once per repeat,PASS,
+V3-2. Outer train and test rows are disjoint in every split,PASS,
+V3-3. All models (incl. stacking and baselines) are evaluated on identical outer test rows,PASS,
+V3-4. Stacking meta-training matrix = outer-training rows only (cross-fitted; no outer-test row),PASS,
+V3-5. Every Optuna study ran the configured number of trials,PASS,min=20 max=20 expected=20; studies=475
+V3-6. No model failures were recorded,PASS,0 failures (see model_failures.csv)
+"V3-7. Canary test: scrambling outer-test labels leaves tuned hyper-parameters, stack features and predictions unchanged",PASS,params_same=True predictions_same=True stack_features_same=True metrics_respond_to_labels=True
+V3-8. Both user types appear in every outer test fold (stratified splitting),PASS,smallest group count in a test fold = 25
+V3-9. SHAP feature dimensions/names are aligned with the transformed matrix; dependence plots created,PASS,"dependence plots: ['Productivity_Score/RandomForest', 'Accuracy_Rating/ExtraTrees', 'Satisfaction_Score/RandomForest', 'Time_Saved_Hours_Per_Week/RandomForest']"
+V3-10. Fold-level SHAP stability table produced,PASS,1600 rows
+V3-11. Inner-CV-based model selection used for display/explanation (not outer-test scores),PASS,"best individual by inner CV: {'Productivity_Score': 'RandomForest', 'Accuracy_Rating': 'ExtraTrees', 'Satisfaction_Score': 'Ridge', 'Time_Saved_Hours_Per_Week': 'RandomForest'}"
+V3-12. Meta-learner alpha was chosen inside each outer-training set (RidgeCV on OOF matrix),PASS,
+9. DOCX report generated,PASS,PDF not generated here (LibreOffice not available): open results_report.docx in Word/Google Docs and export to PDF.
+8. Expected exports are present and non-empty,PASS,missing=[]
+Figures exist: descriptive_figures (PNG + PDF),PASS,"5 PNG, 5 PDF"
+Figures exist: statistics_figures (PNG + PDF),PASS,"8 PNG, 8 PDF"
+Figures exist: model_comparison_figures (PNG + PDF),PASS,"11 PNG, 11 PDF"
+Figures exist: importance_figures (PNG + PDF),PASS,"1 PNG, 1 PDF"
+Figures exist: shap_figures (PNG + PDF),PASS,"28 PNG, 28 PDF"
+ZIP archive integrity,PASS,"192 files, 19.0 MB"

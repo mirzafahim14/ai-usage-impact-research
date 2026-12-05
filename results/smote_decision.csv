@@ -1,0 +1,8 @@
+question,answer
+Why SMOTE was considered,Accuracy_Rating has few ordered levels with a small top level; imbalance can hurt per-class metrics.
+What SMOTE/SMOTENC is designed for,"Binary or multi-class NOMINAL classification, where it interpolates synthetic minority points in feature space."
+"Continuous outcomes (productivity, satisfaction, time saved)",NOT applicable: there are no classes. Standard SMOTE was not used.
+Accuracy_Rating (ordinal),"SMOTE ignores level ORDER, interpolates between mostly one-hot/self-reported features, and would create unrealistic respondents. With ~217 training rows and a rare top level it risks leakage of structure into inner-CV and optimistic scores. SMOTE/SMOTENC was therefore NOT applied."
+Alternatives evaluated (training folds only),"(a) class-balanced weights in every binary split; (b) random oversampling of minority levels INSIDE each training fold (duplicates, no synthetic rows). Both are compared with the unweighted ordinal model and baselines."
+Validation/test folds,Never resampled or reweighted.
+Claim policy,No claim that any imbalance method improves performance unless the table above shows a corrected-CI improvement over the median baseline.

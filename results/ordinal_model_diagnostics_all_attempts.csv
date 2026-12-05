@@ -1,0 +1,2 @@
+model,n,n_predictors,best_optimizer,converged_bfgs,converged_lbfgs,converged_nm,llf_bfgs,llf_lbfgs,llf_nm,llf_spread_all_optimizers,llf_spread_gradient_optimizers,finite_standard_errors,LR_chi2_vs_thresholds_only,LR_df,LR_p,AIC,BIC,warnings,all_checks_passed
+full_model,198,25,bfgs,True,True,True,-229.85433482608425,-229.85433621227912,-233.70656343424665,3.8522286081623918,1.3861948673365987e-06,True,16.527903287760864,25,0.8981992557054728,515.7086696521685,607.7801465116155,bfgs: 0 warning(s) | lbfgs: 0 warning(s) | nm: 0 warning(s),True

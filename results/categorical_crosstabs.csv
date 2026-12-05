@@ -1,0 +1,39 @@
+variable,level,Professional,Student
+Gender,Female,62,53
+Gender,Male,65,80
+Gender,Non-binary,0,1
+Gender,Other,7,8
+Education_Level,Bachelor's,52,22
+Education_Level,Diploma,24,0
+Education_Level,High School,16,30
+Education_Level,Master's,32,20
+Education_Level,PhD,10,5
+Education_Level,Undergraduate,0,63
+AI_Tool,ChatGPT,57,62
+AI_Tool,Claude,12,19
+AI_Tool,DeepSeek,5,4
+AI_Tool,Gemini,18,20
+AI_Tool,Grammarly,7,7
+AI_Tool,Meta AI,6,4
+AI_Tool,Microsoft Copilot,13,20
+AI_Tool,Perplexity,13,10
+AI_Purpose,Coding,37,28
+AI_Purpose,Content Creation,15,13
+AI_Purpose,Customer Support,20,0
+AI_Purpose,Data Analysis,18,7
+AI_Purpose,Office Work,11,0
+AI_Purpose,Research,10,27
+AI_Purpose,Studying,0,38
+AI_Purpose,Writing,20,29
+Country,Australia,9,11
+Country,Brazil,16,10
+Country,Canada,9,21
+Country,France,5,5
+Country,Germany,9,4
+Country,India,20,23
+Country,Kenya,3,3
+Country,Nigeria,11,5
+Country,Pakistan,12,16
+Country,Philippines,11,13
+Country,United Kingdom,14,12
+Country,United States,14,20

@@ -1,0 +1,43 @@
+step,column,n_affected,detail
+numeric_text_converted,Age,14,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Age,0,non-numeric text set to missing
+numeric_text_converted,Monthly_Income,6,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Monthly_Income,0,non-numeric text set to missing
+numeric_text_converted,AI_Usage_Hours_Per_Day,22,text with units/symbols converted to a number
+numeric_unparseable_to_missing,AI_Usage_Hours_Per_Day,0,non-numeric text set to missing
+numeric_text_converted,Monthly_AI_Cost,15,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Monthly_AI_Cost,0,non-numeric text set to missing
+numeric_text_converted,Productivity_Score,0,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Productivity_Score,0,non-numeric text set to missing
+numeric_text_converted,Accuracy_Rating,0,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Accuracy_Rating,0,non-numeric text set to missing
+numeric_text_converted,Satisfaction_Score,0,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Satisfaction_Score,0,non-numeric text set to missing
+numeric_text_converted,Time_Saved_Hours_Per_Week,18,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Time_Saved_Hours_Per_Week,0,non-numeric text set to missing
+numeric_text_converted,Work_or_Study_Hours_Per_Day,12,text with units/symbols converted to a number
+numeric_unparseable_to_missing,Work_or_Study_Hours_Per_Day,0,non-numeric text set to missing
+whitespace_trim,User_ID,0,trim/collapse whitespace
+whitespace_trim,Gender,0,trim/collapse whitespace
+whitespace_trim,Country,0,trim/collapse whitespace
+whitespace_trim,User_Type,0,trim/collapse whitespace
+whitespace_trim,Education_Level,0,trim/collapse whitespace
+whitespace_trim,Profession,0,trim/collapse whitespace
+whitespace_trim,AI_Tool,0,trim/collapse whitespace
+whitespace_trim,AI_Purpose,0,trim/collapse whitespace
+whitespace_trim,Tasks_Performed,0,trim/collapse whitespace
+whitespace_trim,Would_Recommend,0,trim/collapse whitespace
+label_harmonised,Gender,50,'male'->'Male' (x12); 'M'->'Male' (x11); 'F'->'Female' (x10); 'MALE'->'Male' (x6); 'FEMALE'->'Female' (x5); 'other'->'Other' (x3); 'female'->'Female' (x3)
+label_harmonised,Country,2,'U.K.'->'United Kingdom' (x1); 'United States of America'->'United States' (x1)
+label_harmonised,AI_Tool,79,'Google Gemini'->'Gemini' (x39); 'Perplexity AI'->'Perplexity' (x25); 'chatgpt'->'ChatGPT' (x4); 'Chat GPT'->'ChatGPT' (x3); 'Chatgpt'->'ChatGPT' (x2); 'Copilot'->'Microsoft Copilot' (x2); 'claude'->'Claude' (x2); 'gemini'->'Gemini' (x1)
+label_harmonised,Education_Level,17,"'undergrad'->'Undergraduate' (x3); 'Masters'->""Master's"" (x3); 'Bachelors'->""Bachelor's"" (x2); 'BA/BSc'->""Bachelor's"" (x2); 'Ph.D.'->'PhD' (x2); 'high school'->'High School' (x1); ""master's degree""->""Master's"" (x1); 'MA/MSc'->""Master's"" (x1)"
+label_harmonised,User_Type,0,
+label_case_variants_merged,Gender,0,
+label_case_variants_merged,Country,12,'brazil'->'Brazil' (x4); 'india'->'India' (x3); 'canada'->'Canada' (x2); 'france'->'France' (x1); 'philippines'->'Philippines' (x1); 'australia'->'Australia' (x1)
+label_case_variants_merged,User_Type,0,
+label_case_variants_merged,Education_Level,0,
+label_case_variants_merged,AI_Tool,0,
+label_case_variants_merged,AI_Purpose,0,
+label_case_variants_merged,Profession,0,
+label_case_variants_merged,Would_Recommend,0,
+exact_duplicate_removed,ALL,12,raw-level exact duplicates=12; extra duplicates created by label harmonisation=0
