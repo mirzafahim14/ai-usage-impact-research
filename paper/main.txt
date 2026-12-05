@@ -1,0 +1,378 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,graphicx,booktabs,array,multirow,enumitem,tikz}\usetikzlibrary{arrows.meta,positioning}
+\usepackage[T1]{fontenc}
+\begin{document}
+\title{AI Use and Perceived Productivity Outcomes: An Explainable Machine Learning Comparison of Students and Professionals}
+
+\shortstack{
+Mirza Fahim Abdullah\textsuperscript{1}\\
+\textit{Department of Computer Science}\\
+\textit{American International University-Bangladesh}\\
+Dhaka, Bangladesh\\
+24-60352-3@student.aiub.edu
+}
+
+\maketitle
+
+\begin{abstract}
+Evidence on generative AI (GenAI) and productivity comes mainly from professional field experiments, while student research mostly measures attitudes; limited evidence directly compares the two groups on the same outcomes. We analyze a cross-sectional survey of 286 respondents (150 students, 136 professionals), retained from 300 records, on four self-reported (perceived) outcomes: productivity, accuracy, satisfaction and weekly time saved. We combine group tests with multiplicity control, covariate-adjusted regression and a leakage-controlled predictive protocol: repeated nested cross-validation (5$\times$5) of tuned Ridge, Random Forest, Extra Trees and gradient-boosting models against a mean baseline, cross-fitted stacking, permutation importance with SHAP, and 14 sensitivity scenarios. No statistically significant student--professional difference was detected on any outcome (all $q\geq0.646$), and the groups were equivalent within $\pm0.5$ SD on all four (exploratory TOST). Daily AI use was strongly associated with perceived productivity ($\rho=0.81$), time saved (0.83) and satisfaction (0.51), but not accuracy (0.05). Under this protocol, models lowered baseline error for self-reported productivity by 33--37\% and time saved by 47--51\%; the satisfaction gain was modest (10--12\%) and not robust, and no evaluated model showed meaningful out-of-sample improvement over the baseline for perceived accuracy. Stacking gave no detectable gain, and daily AI use accounted for most of the observed predictive performance for productivity and time saved. All findings are associations in cross-sectional self-reported data, not causal effects.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Generative AI, perceived productivity, students and professionals, explainable machine learning, nested cross-validation.
+\end{IEEEkeywords}
+
+\section{Introduction}
+GenAI has spread faster than most earlier workplace technologies: by late 2024, 27\% of employed US respondents had used it for work in the previous week \cite{paper07}, and student use has been surveyed across 109 countries \cite{paper16}, Sweden \cite{paper17}, the United States \cite{paper15} and Bangladesh \cite{paper20}. Objectively measured productivity gains are mostly positive but vary by task and worker \cite{paper01,paper02,paper03,paper05,paper39}, and education meta-analyses report positive but heterogeneous effects \cite{paper36,paper37,paper38}. Use is uneven even with access: the median treated worker in a six-month Copilot trial used it in only 39\% of weeks \cite{paper04}. Because agreement between self-reports and measured change has rarely been tested (one study of 27 students \cite{paper40}), we treat self-reported outcomes as \emph{perceived} outcomes throughout.
+
+\begin{table*}[!t]
+\centering
+\caption{Summary of Related Work}\label{tab:lit}
+\renewcommand{\arraystretch}{1.1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}p{0.9cm}p{0.9cm}p{3.6cm}p{4.0cm}p{5.2cm}p{5.0cm}@{}}
+\toprule
+\textbf{Ref.} & \textbf{Year} & \textbf{Method} & \textbf{Dataset} & \textbf{Key Results} & \textbf{Limitations}\\
+\midrule
+\cite{paper17} & 2024 & Cross-sectional survey; descriptive and inferential statistics & 5,894 Swedish university students & Usage and attitudes differed by gender and field of study & One country; no productivity outcome\\
+\cite{paper01} & 2023 & Preregistered randomized online experiment (ChatGPT vs.\ control) & 444 college-educated professionals, two incentivized writing tasks & Time $-0.8$ SD; rated quality $+0.4$ SD; gap between workers narrowed & Short, self-contained tasks without context knowledge; no job-satisfaction difference after two weeks\\
+\cite{paper02} & 2025 & Staggered-rollout difference-in-differences with event study & 5,172 customer-support agents, about 3 million chats, one firm & +15\% resolutions per hour; about +30\% for less skilled/novice agents; little effect for the most skilled & Single firm, tool and occupation; no wage or labour-demand data\\
+\cite{paper04} & 2025 & Field experiment; ITT and IV difference-in-differences on telemetry & 7,137 knowledge workers, 66 firms, 6 months & $-1.4$ h/week e-mail time (ITT); no change in meeting time or documents completed & No content or performance measure; Microsoft applications only\\
+\cite{paper40} & 2025 & Within-subject comparison, Wilcoxon tests & 27 graduate students, graded memo tasks & Time $-56.7\%$; median grade 91.7\% to 95.8\% & Small sample; conditions not counterbalanced\\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[node distance=0.35cm and 0.55cm,
+ box/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,text width=3.75cm,minimum height=1.05cm,fill=blue!6},
+ arr/.style={-{Stealth[length=2mm]},thick}]
+\node[box] (a) {\textbf{1. Survey data}\\300 records, 19 columns\\students / professionals};
+\node[box,right=of a] (b) {\textbf{2. Audit and cleaning}\\parsing, label merge, 12 duplicates\\plausibility rule: $N=286$};
+\node[box,right=of b] (c) {\textbf{3. Inference}\\Welch / MWU, Hedges' $g$, BH\\OLS (HC3), interaction, spline};
+\node[box,right=of c] (d) {\textbf{4. Repeated nested CV}\\outer 5$\times$5, inner 3-fold\\Optuna TPE, 20 trials};
+\node[box,below=0.5cm of a] (e) {\textbf{8. Robustness}\\14 scenarios; 4 CV configs\\$\times$ 5 seeds; 32 checks};
+\node[box,right=of e] (f) {\textbf{7. XAI}\\held-out permutation\\TreeSHAP (RF, ET)};
+\node[box,right=of f] (g) {\textbf{6. Evaluation}\\MAE, gain, corrected $t$\\clustered bootstrap, calibration};
+\node[box,right=of g] (h) {\textbf{5. Models}\\Dummy, Ridge, RF, ET, HistGB\\cross-fitted stack (Ridge, NNLS)};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d);
+\draw[arr] (d.south) -- ++(0,-0.25) -| (h.north);
+\draw[arr] (h)--(g); \draw[arr] (g)--(f); \draw[arr] (f)--(e);
+\end{tikzpicture}}
+\caption{Analysis protocol: survey data are audited and cleaned (stages 1--2), analysed inferentially (3), then modelled under repeated nested cross-validation (4--5), evaluated against a mean baseline (6), explained (7) and stress-tested (8). All data-dependent steps are fitted on training folds only; the protocol makes no causal claim.}\label{fig:pipe}
+\end{figure*}
+
+Within our non-systematic search of the studies cited here, three gaps remain. First, professional studies measure objective output but usually in one firm, occupation or tool \cite{paper01,paper02,paper04,paper05,paper39}, while student studies mostly survey attitudes and acceptance \cite{paper15,paper16,paper17,paper20}; we found none that compares both groups on the same outcomes in one dataset. Second, usage is rarely linked to perceived productivity, accuracy, satisfaction and time saved in the same sample. Third, ML studies of such surveys seldom report baseline-referenced out-of-sample performance, model-comparison uncertainty or robustness to data handling. \emph{Our objective} is therefore to compare students and professionals on four perceived outcomes and to assess, with a leakage-controlled evaluation protocol, how well each outcome can be predicted from usage and background variables and how stable that result is. The study is cross-sectional and self-reported, so we make no causal claim; ML is used descriptively, to show which correlated variables carry predictive signal. Our contributions are:
+\begin{itemize}[leftmargin=*]
+\item \textbf{Outcome-specific empirical evidence:} a student--professional comparison of four perceived outcomes with effect sizes, multiplicity control and covariate adjustment, plus their associations with daily AI use, in one survey.
+\item \textbf{A reusable evaluation protocol:} repeated nested cross-validation with tuned models against a mean baseline, cross-fitted stacking and automated leakage checks; no new learning algorithm is proposed.
+\item \textbf{Uncertainty-aware explanation:} permutation importance and TreeSHAP reported with corrected model tests, calibration, subgroup results and stability across seeds and 14 data-handling scenarios.
+\end{itemize}
+The rest of this paper is structured as follows. Section~II reviews related work. Section~III details the methodology, including data provenance, inferential analysis, nested validation, stacking and explainability. Section~IV presents the results and discussion, Section~V states the limitations, and Section~VI concludes with future work.
+
+\section{Literature Review}
+\textbf{Objective-outcome experiments.} Professional field experiments show sizeable but task-dependent gains. Noy and Zhang \cite{paper01} found faster writing with higher rated quality; Brynjolfsson et al.\ \cite{paper02} reported 15\% more resolutions per hour for support agents, mainly among less experienced workers; Cui et al.\ \cite{paper03} found 26\% more completed developer tasks; and Paradis et al.\ \cite{paper05} found about 21\% faster development, with wide uncertainty. Gambacorta et al.\ \cite{paper39} saw gains concentrated among junior programmers, and in Dillon et al.\ \cite{paper04} Copilot users spent about two fewer hours per week on e-mail (1.4~h intention-to-treat), although performance was not measured.
+
+\textbf{Perceived-outcome surveys.} Student surveys document uneven use and the drivers of acceptance \cite{paper15,paper16,paper17,paper20}, and meta-analyses link GenAI to achievement \cite{paper36,paper37,paper38}. Experiments measure productivity as speed, output or graded quality \cite{paper01,paper02,paper03,paper39,paper40}, whereas surveys measure perceived benefit \cite{paper15,paper16}; faster work alone does not imply better quality or learning \cite{paper36,paper40}.
+
+\textbf{Predictive modelling.} Among the studies we reviewed, survey-based GenAI work relied on descriptive or structural-equation analysis \cite{paper16,paper17,paper20}; we did not find one that reports baseline-referenced nested-validation results. Table~\ref{tab:lit} summarizes the five most relevant studies.
+
+\textbf{What remains unresolved.} It is unclear (i) whether students and professionals differ on the \emph{same} perceived outcomes, (ii) whether such outcomes are predictable beyond a naive baseline, and (iii) whether any predictive signal survives changes in data handling. This study addresses these three questions descriptively, not causally.
+
+\begin{table}[!t]
+\centering
+\caption{Student versus professional comparison (primary dataset; $g$: Hedges' $g$, student minus professional; $q$: BH-adjusted Welch test within the outcome or covariate family).}\label{tab:group}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lrrrrr}
+\toprule
+Variable & Mean (SD) & Student & Prof. & Hedges' $g$ [95\% CI] & $q$ \\
+\midrule
+Productivity (1--10) & 5.24 (1.83) & 5.19 & 5.29 & $-$0.05 [$-$0.30, 0.18] & .657 \\
+Accuracy (1--5) & 3.42 (0.86) & 3.36 & 3.47 & $-$0.13 [$-$0.37, 0.11] & .646 \\
+Satisfaction (1--10) & 6.13 (1.52) & 6.17 & 6.08 & +0.06 [$-$0.17, 0.30] & .657 \\
+Time saved (h/wk) & 5.82 (4.13) & 6.04 & 5.56 & +0.12 [$-$0.11, 0.35] & .646 \\
+\midrule
+Age (years) & 30.06 (12.33) & 22.78 & 37.85 & $-$1.54 [$-$2.06, $-$1.12] & $<$.001 \\
+AI use (h/day) & 2.87 (2.16) & 3.01 & 2.72 & +0.13 [$-$0.10, 0.36] & .268 \\
+Work/study (h/day) & 7.20 (1.84) & 6.13 & 8.34 & $-$1.48 [$-$1.72, $-$1.26] & $<$.001 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{Daily AI use and each perceived outcome. Spearman $\rho$: pairwise complete cases ($n=265$--272). Adjusted slope: OLS with HC3 errors, usage plus seven covariates, complete cases ($n=198$--203). Full-sample $q$, interaction $q$ and curvature $q$ use a reduced model (usage, age, work/study hours, user type; $n=234$--241, full sample $n=236$--243). P: primary dataset ($N=286$); F: full sample ($N=288$).}\label{tab:assoc}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Outcome & Spearman $\rho$ [95\% CI] & Adj.\ $\hat\beta$ per +1 h/day [95\% CI] & $q$ (P) & Adj.\ $R^2$ & $q$ (F) & Interaction $q$ & Curvature $q$ (P / F) \\
+\midrule
+Productivity & +0.81 [0.76, 0.85] & +0.67 [0.56, 0.77] & $<$.001 & 0.60 & .063 & .762 & $<$.001 / $<$.001 \\
+Accuracy & +0.05 [$-$0.07, 0.17] & $-$0.02 [$-$0.09, 0.05] & .996 & $-$0.06 & .853 & .762 & .334 / .907 \\
+Satisfaction & +0.51 [0.41, 0.59] & +0.36 [0.26, 0.45] & $<$.001 & 0.21 & .110 & .762 & .083 / $<$.001 \\
+Time saved & +0.83 [0.78, 0.87] & +1.74 [1.61, 1.88] & $<$.001 & 0.80 & .059 & .762 & .960 / $<$.001 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[t]{0.46\textwidth}\centering
+\includegraphics[width=\textwidth]{figs/outcomes_by_user_type.png}\\[-1pt]\footnotesize (a) Outcomes by user type
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\centering
+\includegraphics[width=\textwidth]{figs/scatter.png}\\[-1pt]\footnotesize (b) Outcome vs.\ daily AI use
+\end{minipage}
+\caption{Outcome distributions by user type (a), supporting the null group comparison in Table~\ref{tab:group}; and each perceived outcome versus daily AI use (b), showing the strong monotone association for productivity and time saved and none for accuracy ($N=286$).}\label{fig:one}
+\end{figure*}
+
+\section{Methodology}
+Fig.~\ref{fig:pipe} outlines the eight-stage protocol; all data-dependent steps are fitted on training folds only.
+
+\subsection{Data Provenance, Ethics and Instrument}
+The analysed file is a survey of AI users who are either students or professionals. \textbf{[Authors to complete before submission, because these facts cannot be inferred from the data: data source or platform; collection period; recruitment and eligibility; how consent was obtained; ethics approval or exemption (committee and reference); and, because 19 respondents are under 18, guardian consent or the exemption that applies; full item wording and response anchors for the four outcomes; and whether the file is publicly released.]} Until these are documented, representativeness is unknown and results describe this sample only; self-selection and platform effects are possible.
+
+\subsection{Variables, Data Audit and Sample Flow}
+The file has 300 records and 19 columns. The outcomes are perceived productivity (1--10), accuracy of AI output (1--5; observed 2--5), satisfaction (1--10) and time saved (h/week); the exposure is AI use (h/day); the covariates are age, work/study hours, user type, gender, education, AI tool and AI purpose. ID, profession, would-recommend, income and AI cost were excluded (identifier, nesting in user type, undocumented currency or likely consequence of usage); country and a task-count feature entered only sensitivity scenarios. Scripted cleaning parsed numeric text and merged spelling variants. A record was removed as a duplicate only if all fields matched an earlier record (12 cases; first occurrence kept). Table~\ref{tab:flow} gives the sample flow.
+
+Implausible but possible values were flagged and kept: 19 respondents aged 16--17 (7 of them reporting a degree) and 23 reporting more AI use than work/study hours; 41 records carried at least one review flag. Removing under-18 respondents is one of the 14 scenarios (Section~IV-F). A \emph{post hoc} plausibility rule removed two of the 288 respondents (daily AI use 23~h; work/study 20~h; both $>16$~h, leaving $<8$~h for sleep) to give the \emph{primary dataset} ($N=286$). The rule was set after inspecting the data, so every key result is repeated on the \emph{full sample} ($N=288$), which we treat as a first-class sensitivity analysis. Each analysis uses all valid values for its variables, so $n$ is stated per result (Tables~\ref{tab:flow}--\ref{tab:assoc}).
+
+Per-variable missingness in the primary dataset was at most 8.0\% (age 8.0\%, productivity and accuracy 4.9\%, AI purpose 4.6\%, education 4.2\%, gender and time saved 3.5\%, work/study hours and AI tool 3.2\%, usage and satisfaction 2.5\%); 177 of 286 records (61.9\%) were complete on the analysis variables. Outcomes were never imputed (rows with a missing outcome are dropped for that outcome). Predictors were imputed inside each training fold: median for numeric and most-frequent level for categorical variables, followed by standardisation and one-hot encoding fitted on the same fold. The missingness mechanism was not modelled; a complete-case-predictor scenario is reported instead.
+
+\begin{table}[!t]
+\centering
+\caption{Sample flow and analysis sample sizes.}\label{tab:flow}
+\footnotesize
+\begin{tabular}{p{5.6cm}r}
+\toprule
+Step & $n$ \\
+\midrule
+Raw records & 300 \\
+Exact duplicates removed & $-12$ \\
+Impossible values (outside scale, negative, $>24$~h) & 0 \\
+Full sample & 288 \\
+Plausibility rule ($>16$~h/day, post hoc) & $-2$ \\
+Primary dataset (150 students, 136 professionals) & 286 \\
+\midrule
+Valid outcomes: productivity / accuracy / satisfaction / time saved & 272 / 272 / 279 / 276 \\
+Adjusted regression (complete cases) & 198--203 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Inferential Analysis}
+Groups were compared with Welch's $t$ (primary test) and Mann--Whitney (robustness check), with Hedges' $g$ \cite{hedges1981} and percentile intervals from 5,000 bootstrap resamples of respondents within group. Benjamini--Hochberg (BH) correction \cite{bh1995} was applied within families: the four outcomes (per test type), the covariate comparisons, and the model terms within each outcome. Categorical associations used a permutation $\chi^2$ test with Cram\'er's $V$. Each outcome was regressed on daily use and seven covariates by OLS with HC3 errors \cite{long2000}, giving an adjusted, non-causal slope per hour. We also tested a usage $\times$ user-type interaction and non-linearity (cubic B-spline, nested $F$-test). For accuracy, a proportional-odds model \cite{mccullagh1980} was fitted as an exploratory sensitivity check, because its parallel-lines check showed large threshold-specific spread for sparse categorical terms (the usage term was stable, spread 0.45 on the log-odds scale), so it is not used for inference.
+
+\subsection{Predictive Models, Nested Validation and Stacking}
+Ridge \cite{hoerl1970}, Random Forest \cite{breiman2001}, Extra Trees \cite{geurts2006} and histogram gradient boosting (HistGB) \cite{friedman2001,pedregosa2011} were chosen to span a regularised linear model, bagged and randomised trees, and boosting, and were compared with a mean-prediction Dummy baseline. We used repeated nested CV \cite{varma2006}: five outer folds repeated five times (25 test folds), stratified by user type crossed with an outcome tercile, and three inner shuffled folds on the outer-training rows. Optuna TPE \cite{akiba2019} tuned each model with 20 trials per model and fold (9,500 in total); Table~\ref{tab:space} gives the search spaces. The global seed was 42 and each TPE study used seed $42+$ outer split index. Outer test rows never entered tuning, selection, imputation or stacking, and an \emph{inner-selected} model evaluates the whole tune-and-select procedure.
+
+Stacking was cross-fitted: (1) within each outer-training set, each base model produced out-of-fold predictions by inner cross-validation; (2) a Ridge meta-learner (regularisation chosen by RidgeCV on that matrix; a non-negative least-squares variant was also run) was fitted on these predictions; (3) base models were refitted on the whole outer-training set and the meta-learner was applied to their predictions for the outer-test rows. For accuracy, a Frank--Hall ordinal model \cite{frank2001} was compared with a median baseline; SMOTE was avoided because it would create unrealistic synthetic respondents.
+
+\begin{table*}[!t]
+\centering
+\caption{Optuna TPE search spaces (20 trials per model and outer fold; objective: mean inner-CV MAE; 6 random start-up trials).}\label{tab:space}
+\footnotesize
+\begin{tabular}{p{2.6cm}p{12.5cm}}
+\toprule
+Model & Search space \\
+\midrule
+Ridge & $\alpha$: log-uniform [$10^{-3}$, $10^{3}$] \\
+Random Forest, Extra Trees & 250 trees (fixed); max depth \{None, 4, 6, 8, 12\}; min.\ samples per leaf: integer [1, 8]; max features \{sqrt, 0.5, 0.8, 1.0\} \\
+HistGB & iterations \{100, 150, \ldots, 300\}; learning rate: log-uniform [0.02, 0.2]; max leaf nodes: integer [7, 31]; min.\ samples per leaf: integer [5, 25]; L2: log-uniform [$10^{-5}$, 10] \\
+Frank--Hall ordinal & inverse L2 strength $C$: log-uniform [$10^{-3}$, $10^{2}$] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Repeated nested CV (5$\times$5, 25 outer folds) predicting self-reported outcomes. Gain: relative MAE reduction vs.\ Dummy (\%); $^{*}$ beats Dummy ($q<0.05$, corrected resampled $t$); bold: lowest MAE among primary models (descriptive only).}\label{tab:models}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{Productivity} & \multicolumn{3}{c}{Accuracy} & \multicolumn{3}{c}{Satisfaction} & \multicolumn{3}{c}{Time saved} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Model & MAE & $R^2$ & Gain\% & MAE & $R^2$ & Gain\% & MAE & $R^2$ & Gain\% & MAE & $R^2$ & Gain\% \\
+\midrule
+Dummy (mean) & 1.473 & $-$0.01 & -- & 0.746 & 0.00 & -- & 1.204 & $-$0.01 & -- & 3.262 & $-$0.01 & -- \\
+Ridge & 0.981 & 0.54 & 33.4$^{*}$ & 0.753 & $-$0.02 & $-$0.8 & \textbf{1.061} & 0.24 & 11.9$^{*}$ & 1.662 & 0.74 & 49.0$^{*}$ \\
+Random Forest & \textbf{0.921} & 0.61 & 37.4$^{*}$ & \textbf{0.745} & $-$0.03 & 0.1 & 1.072 & 0.24 & 11.0$^{*}$ & 1.611 & 0.74 & 50.6$^{*}$ \\
+Extra Trees & 0.928 & 0.60 & 37.0$^{*}$ & 0.747 & $-$0.06 & $-$0.1 & 1.077 & 0.23 & 10.5$^{*}$ & 1.609 & 0.74 & 50.7$^{*}$ \\
+HistGB & 0.930 & 0.60 & 36.9$^{*}$ & 0.749 & $-$0.07 & $-$0.3 & 1.085 & 0.20 & 9.9 & 1.718 & 0.71 & 47.3$^{*}$ \\
+Stacking (Ridge) & 0.923 & 0.61 & 37.3$^{*}$ & 0.747 & $-$0.01 & $-$0.0 & 1.063 & 0.25 & 11.7$^{*}$ & \textbf{1.605} & 0.75 & 50.8$^{*}$ \\
+Stacking (NNLS) & 0.925 & 0.61 & 37.2$^{*}$ & 0.747 & 0.00 & $-$0.1 & 1.058 & 0.25 & 12.1$^{*}$ & 1.607 & 0.75 & 50.7$^{*}$ \\
+Inner-selected & 0.934 & 0.60 & 36.5$^{*}$ & 0.756 & $-$0.09 & $-$1.3 & 1.072 & 0.24 & 10.9$^{*}$ & 1.619 & 0.74 & 50.4$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/mae.png}
+\caption{Outer-fold MAE by model and outcome (mean $\pm$ SD over 25 folds, primary dataset); dashed line: Dummy baseline. Bars far below the line (productivity, time saved) indicate predictive gain; bars at the line (accuracy) indicate none.}\label{fig:mae}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/calib.png}
+\caption{Calibration by prediction quintile (best single model per outcome, chosen by inner CV): mean observed versus mean predicted value, with a well-calibrated model near the diagonal.}\label{fig:calib}
+\end{figure*}
+
+\subsection{Evaluation and Model Comparison}
+MAE is the primary metric (RMSE and $R^2$ secondary), and gain is the percentage MAE reduction relative to Dummy; continuous gains with intervals are reported alongside any threshold. Model differences used the Nadeau--Bengio corrected resampled $t$-test \cite{nadeau2003}, which replaces the naive variance factor $1/25$ of the 25 fold differences by $1/25+n_{\text{test}}/n_{\text{train}}$ to account for overlapping training sets, and a respondent-level (clustered) bootstrap with 5,000 resamples, so that repeated predictions for one respondent are not treated as independent. A model \emph{beats the baseline} only if its interval excludes zero and $q<0.05$. The practical-relevance thresholds (a gain of $\geq$10\% over the baseline or $\geq$2\% between models counts as meaningful; $\leq$2\% as negligible) are operational conventions specified in the analysis configuration, not universal standards; the conclusions for productivity, time saved and accuracy do not depend on their exact values (Section~IV-F).
+
+\subsection{Explainability, Sensitivity and Validation}
+Held-out permutation importance (five repeats per fold, dummy columns permuted jointly) was summarised over 25 folds, and TreeSHAP \cite{lundberg2017} was computed for Random Forest and Extra Trees. Importance and SHAP describe which variables the fitted model uses to predict; they are predictive attributions, not causal effects. Rank agreement is the Spearman correlation between the rankings of the eight predictors by mean $|$SHAP$|$ and by permutation importance.
+
+Sensitivity used fixed-parameter Extra Trees and Ridge under plain repeated 5-fold CV (three repeats) in 14 data-handling scenarios (Table~\ref{tab:scen}), plus four CV configurations $\times$ five seeds. This lighter protocol gives somewhat lower gains than Table~\ref{tab:models}; only its internal comparisons are used. A finding is called \emph{robust} under an analysis-specific criterion: it holds in $\geq$90\% of the 13 scenarios that retain the usage variable (the no-usage scenario is an ablation). Thirty-two automated checks all passed: sample-flow reconciliation; plausibility-rule application; preprocessing inside pipelines; imputer statistics equal to training-fold values; disjoint outer train/test rows and identical test rows for all models; stacking built from outer-training rows only; every Optuna study completing 20 trials; shuffled-outcome ($R^2<0.05$) and scrambled-label canary tests; SHAP additivity and alignment; and output integrity. Setup: Python 3.13, scikit-learn 1.6.1, SHAP 0.54.1, Optuna, seed 42, 6,300~s on two CPU cores.
+
+\begin{table}[!t]
+\centering
+\caption{The 14 sensitivity scenarios (all use Extra Trees and Ridge unless stated).}\label{tab:scen}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{3.0cm}p{4.9cm}}
+\toprule
+Scenario & Definition \\
+\midrule
+primary & primary dataset, eight predictors \\
+full\_\allowbreak sample\_\allowbreak keep\_\allowbreak extremes & $N=288$, no plausibility rule \\
+excl\_\allowbreak minors\_\allowbreak age\_\allowbreak lt18 & drop respondents under 18 \\
+excl\_\allowbreak any\_\allowbreak review\_\allowbreak flag & drop all 41 review-flagged records \\
+complete\_\allowbreak case\_\allowbreak predictors & drop rows with any missing predictor \\
+education\_\allowbreak labels\_\allowbreak merged & coarser education categories \\
+no\_\allowbreak sparse\_\allowbreak categoricals & pool or drop rare levels \\
+extended\_\allowbreak with\_\allowbreak country & add country \\
+extended\_\allowbreak with\_\allowbreak task\_\allowbreak count & add task-count feature (exploratory) \\
+usage\_\allowbreak hours\_\allowbreak only & usage as sole predictor \\
+reduced\_\allowbreak usage\_\allowbreak plus\_\allowbreak usertype & usage and user type only \\
+no\_\allowbreak usage\_\allowbreak hours\_\allowbreak variable & usage removed (ablation) \\
+students\_\allowbreak only / professionals\_\allowbreak only & one group only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!t]
+\centering
+\caption{(a) Stacking versus the best single model chosen by inner CV (clustered bootstrap, BH within outcome). (b) Share (\%) of the 13 usage-retaining scenarios supporting each finding (R: robust, $\geq$90\%; --: not robust).}\label{tab:stack}
+\begin{minipage}[t]{0.55\textwidth}\centering (a)\\[2pt]
+\resizebox{\linewidth}{!}{
+\begin{tabular}{llrrrl}
+\toprule
+Outcome & Best single (inner CV) & $\Delta$MAE (stack $-$ single) & Bootstrap 95\% CI & $q$ & Defensible? \\
+\midrule
+Productivity & Random Forest & +0.002 & [$-$0.011, 0.014] & .858 & No \\
+Accuracy & Extra Trees & $-$0.000 & [$-$0.020, 0.019] & .990 & No \\
+Satisfaction & Ridge & +0.002 & [$-$0.018, 0.023] & .794 & No \\
+Time saved & Random Forest & $-$0.007 & [$-$0.044, 0.030] & .819 & No \\
+\bottomrule
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\centering (b)\\[2pt]
+\resizebox{\linewidth}{!}{
+\begin{tabular}{lrrrr}
+\toprule
+Outcome & Predictive gain $\geq$10\% & No gain ($\leq$2\%) & Slope $>0$ & Slope $\approx0$ \\
+\midrule
+Productivity & \textbf{100} R & 0 -- & \textbf{100} R & 0 -- \\
+Accuracy & 0 -- & \textbf{100} R & 0 -- & \textbf{100} R \\
+Satisfaction & 8 -- & 23 -- & \textbf{92} R & 8 -- \\
+Time saved & \textbf{100} R & 0 -- & \textbf{100} R & 0 -- \\
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\end{table*}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figs/subgroup.png}
+\caption{Gain over Dummy within each group (pooled models, out-of-fold). Group differences are exploratory: subgroup samples are small and intervals wide.}\label{fig:sub}
+\end{figure*}
+
+\begin{figure*}[!t]
+\centering
+\begin{minipage}[c]{0.42\textwidth}\centering
+\includegraphics[width=\textwidth]{figs/perm.png}\\[-1pt]\footnotesize (a) Permutation importance
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\textwidth}\centering
+\includegraphics[width=\textwidth]{figs/shapdep.png}\\[-1pt]\footnotesize (b) SHAP dependence of daily AI use (Random Forest)
+\end{minipage}
+\caption{Held-out permutation importance (increase in MAE when a variable is shuffled; mean $\pm$ SD over 25 folds) of the best tree model per outcome (a); SHAP dependence of daily AI use for productivity, satisfaction and time saved (b). Both are predictive attributions, not causal effects.}\label{fig:xai}
+\end{figure*}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figs/sens.png}
+\caption{Extra Trees relative MAE gain over Dummy (\%) by scenario (rows; defined in Table~\ref{tab:scen}) and outcome (columns), fixed-parameter 5-fold$\times$3 protocol. The \texttt{no\_usage\_hours\_variable} row is the usage ablation.}\label{fig:sens}
+\end{figure}
+
+\section{Experimental Results and Discussion}
+\subsection{Students versus Professionals}
+No statistically significant difference between groups was detected on any outcome after correction (all $q\geq0.646$, $|g|\leq0.13$; Table~\ref{tab:group}, Fig.~\ref{fig:one}a). A non-significant test alone is not evidence of equivalence, and with about 140 students and 130 professionals per outcome, 80\% power at $\alpha=0.05$ covers only $|g|\geq0.33$ (our calculation, before multiplicity correction). We therefore added two one-sided tests (TOST; Welch standard error, pooled-SD bounds, 90\% CI). Within the conventional medium bound of $\pm0.5$ SD, all four outcomes were equivalent (TOST $p\leq.0013$, still $<.05$ after Bonferroni over four outcomes; 90\% CI of the difference within $-0.33$ to $+0.32$ SD). Within a stricter $\pm0.3$ SD bound, only productivity ($p=.022$) and satisfaction ($p=.023$) were, not accuracy ($p=.082$) or time saved ($p=.065$). The bounds were chosen after seeing the data, so this analysis is exploratory; it supports the absence of a medium-sized difference, not of any difference. Groups also differ in background: students were younger (22.8 vs.\ 37.9 years) and spent fewer hours on work or study, and user type was strongly confounded with education ($V=0.63$) and AI purpose ($V=0.56$; both $q<0.001$) but not with gender, tool or country ($q\geq0.449$). The comparison therefore describes user type as bundled with these characteristics and cannot isolate a user-type effect.
+
+\subsection{Associations with Daily AI Use}
+Daily use was positively associated with perceived productivity ($\rho=0.81$), time saved (0.83) and satisfaction (0.51), but showed no detectable association with accuracy (0.05; Table~\ref{tab:assoc}, Fig.~\ref{fig:one}b). After adjustment, each extra daily hour was associated with +0.67 productivity points, +0.36 satisfaction points and +1.74~h/week saved (all $q<0.001$), with no detectable link to accuracy ($q=0.996$). Slopes did not detectably differ by user type (interaction $q=0.762$), though moderate differences remain possible. In the full sample ($N=288$), slopes kept their sign, but the reduced-model $q$ rose to .059--.110, the intervals widened (e.g., productivity slope 0.47 [0.04, 0.89] vs.\ 0.68 [0.59, 0.78] in the same reduced model) and curvature became significant for all three outcomes, so inference about linearity and slope precision depends on the post hoc rule.
+
+\subsection{Model Performance and Calibration}
+Time saved and perceived productivity were predicted well (Table~\ref{tab:models}, Fig.~\ref{fig:mae}): models reduced the Dummy MAE (3.26~h/week; 1.47 points) by 47--51\% and 33--37\% (all $q<0.001$; best $R^2$ 0.75 and 0.61). Satisfaction was modest: Ridge performed best (gain 11.9\%, $R^2=0.24$, $q=0.006$), HistGB did not beat the baseline ($q=0.068$), and the gain was not robust (Section~IV-F). For perceived accuracy, no evaluated model showed meaningful improvement over the baseline: all stayed within $\pm1.3\%$ of it ($q\geq0.66$), and no ordinal variant beat the median baseline ($\kappa_w$ $-0.04$ to $+0.06$). Calibration (Fig.~\ref{fig:calib}) showed the same pattern: good for time saved and productivity, uneven for satisfaction and flat for accuracy. Tuned forests overfit more than Ridge, and the best Optuna configuration changed across folds (the most common won only 4--28\%); with 272--279 rows, small inner folds make tuning noisy, which is why we rely on repeated nested validation and report the inner-selected model rather than a single tuned configuration.
+
+\subsection{Stacking and Subgroup Performance}
+Stacking did not provide a statistically detectable improvement over the best single model under the evaluated protocol (Table~\ref{tab:stack}a; $|\Delta\mathrm{MAE}|\leq0.007$, all $q\geq0.79$); it outperformed only Ridge (productivity, time saved) and HistGB (time saved). Pooled models fitted students better on every predictable outcome (e.g., Random Forest $R^2$: productivity 0.65 vs.\ 0.56; time saved 0.79 vs.\ 0.63; Fig.~\ref{fig:sub}), but the difference in gain was nominally significant only for time saved (Extra Trees $+18.6$ pp, $q=0.023$). Given small subgroups and many comparisons, this is exploratory and needs replication.
+
+\subsection{Variable Importance and Explanations}
+Daily use was the only consistently important variable, ranking first in all 25 folds for productivity, satisfaction and time saved (permutation MAE increase $+0.95$, $+0.31$ and $+2.58$; Fig.~\ref{fig:xai}a). Other variables were near zero apart from age for satisfaction ($+0.016$). TreeSHAP also ranked usage first (rank agreement 0.905, 0.714, 0.548 and 0.381 for productivity, satisfaction, time saved and accuracy; agreement is lower where non-usage variables carry little signal and their order is unstable), and its dependence plots (Fig.~\ref{fig:xai}b) show a monotone, step-like usage contribution to the fitted model, not the effect of changing usage.
+
+\subsection{Sensitivity and Predictive-Feature Ablation}\label{sec:sens}
+With usage kept, Extra Trees beat the baseline by 29--38\% for productivity and 32--54\% for time saved in every scenario (Fig.~\ref{fig:sens}), including after removing under-18 respondents (34\% and 46\%; satisfaction 6\%, accuracy $-6\%$) and in the full sample (31\% and 43\%). Without usage, all gains turned negative ($-7.5\%$ to $-15.6\%$); this predictive-feature ablation shows that usage carries the signal in this dataset, not that usage causes the outcomes. Satisfaction gains ranged from $-10.6\%$ to $+10.2\%$, and accuracy gains were negative in 13 of 14 scenarios. Hence (Table~\ref{tab:stack}b), the predictive gain and slope are robust for productivity and time saved, the accuracy null is robust, and the satisfaction slope is robust (92\%) but its predictive gain is not (8\%): satisfaction is moderately associated with usage but not robustly predictable.
+
+\subsection{Discussion}
+The results agree with each other: outcomes strongly associated with daily use are predictable, and removing usage removes the gain, whereas perceived accuracy, unrelated to use, is not predictable here. We distinguish three levels of claim: \emph{association} (usage and outcomes co-vary), \emph{prediction} (the association survives out-of-sample and data-handling changes, true for productivity and time saved only) and \emph{causation} (not addressed). This near-linear, usage-driven structure explains why stacking does not help.
+
+The very strong correlations may be inflated by common-method bias: one respondent reports usage and outcomes in one instrument, with no marker variable or independent measure. Perceived accuracy acts as a post hoc negative-control outcome: it is reported by the same respondent in the same instrument, yet shows no association with usage ($\rho=0.05$, CI $-0.07$ to $0.17$), which argues against a uniform response-style artefact (e.g., acquiescence) inflating all usage--outcome links. It does not rule out inflation specific to productivity, satisfaction and time saved, whose content is semantically closer to usage. The accuracy null may instead reflect task type, how much users verify AI output, trust, or measurement: a single item with a narrow observed range (2--5) offers little variance to explain. These are hypotheses for future testing, not findings. The perceived-productivity results should not be read as evidence about objective productivity, for which experiments report gains that depend on task and worker \cite{paper01,paper02,paper05}.
+
+\section{Limitations}
+The cross-sectional self-report design supports associations only, and sampling procedure and representativeness are undocumented (Section~III-A). Other threats are common-method bias, confounding of user type with education, purpose and age, a small sample (272--279 per outcome), and a post hoc plausibility rule that, although it removed only two respondents, changed slope precision and curvature conclusions (Section~IV-B). The small sample also underlies unstable tuned hyper-parameters and limits subgroup analysis. Nineteen respondents under 18 were retained in the primary analysis and removed in one sensitivity scenario; the main conclusions were unchanged.
+
+\section{Conclusion and Future Work}
+In this sample of 286 respondents, no statistically significant student--professional difference was detected on four perceived AI outcomes, and daily AI use was strongly associated with self-reported productivity, satisfaction and time saved, but not accuracy. Under the evaluated protocol, perceived productivity and time saved were predicted well and robustly, satisfaction weakly, and perceived accuracy not at all; stacking added no detectable gain, and daily use carried most of the predictive signal. These findings are framework- and sample-specific associations. Future work should document data provenance, replicate in a larger preregistered longitudinal or experimental sample, add objective performance measures, measure experience, trust, task type and verification behaviour, and match groups on education and purpose.
+
+\section*{Acknowledgment}
+The authors thank the Ubiquitous, Cloud, and Human-Computer Interaction (UCH) Research Group, Department of Computer Science, American International University-Bangladesh, for supporting this research. % AUTHORS: check the target conference's generative-AI disclosure policy and keep the verification sentence only if it is true.
+Generative AI (Claude, Anthropic) was used to review and edit the manuscript text and to assist in drafting the analysis notebooks (bootstrap, baseline and permutation tests). The authors reviewed and verified all AI-assisted content and remain solely responsible for the accuracy and integrity of the work.
+
+\begin{thebibliography}{99}
+\bibitem{paper07} A.~Bick, A.~Blandin, and D.~J. Deming, ``The rapid adoption of generative {AI},'' \textit{Management Science}, 2025, Articles in Advance, doi: 10.1287/mnsc.2025.02523.
+\bibitem{paper16} D.~Rav{\v{s}}elj, D.~Ker{\v{z}}i{\v{c}}, N.~Toma{\v{z}}evi{\v{c}}, L.~Umek, N.~Brezovar, N.~A. Iahad, \textit{et~al.}, ``Higher education students' perceptions of {ChatGPT}: A global study of early reactions,'' \textit{PLOS ONE}, vol.~20, no.~2, p.~e0315011, 2025, doi: 10.1371/journal.pone.0315011.
+\bibitem{paper17} C.~St{\"o}hr, W.~Ou, and H.~Malmstr{\"o}m, ``Perceptions and usage of {AI} chatbots among students in higher education across genders, academic levels and fields of study,'' \textit{Computers and Education: Artificial Intelligence}, vol.~7, p.~100259, 2024, doi: 10.1016/j.caeai.2024.100259.
+\bibitem{paper15} C.~Baek, T.~Tate, and M.~Warschauer, ``\textquoteleft{}{ChatGPT} seems too good to be true\textquoteright{}: College students' use and perceptions of generative {AI},'' \textit{Computers and Education: Artificial Intelligence}, vol.~7, p.~100294, 2024, doi: 10.1016/j.caeai.2024.100294.
+\bibitem{paper20} M.~H. Howlader, M.~M. Tohan, S.~Zaman, S.~K. Chanda, J.~Guo, and M.~A. Rahman, ``Factors influencing the acceptance and usage of {ChatGPT} as an emerging learning tool among higher education students in {Bangladesh}: a structural equation modeling,'' \textit{Cogent Education}, vol.~12, no.~1, p.~2504224, 2025, doi: 10.1080/2331186X.2025.2504224.
+\bibitem{paper01} S.~Noy and W.~Zhang, ``Experimental evidence on the productivity effects of generative artificial intelligence,'' \textit{Science}, vol.~381, no.~6654, pp.~187--192, 2023, doi: 10.1126/science.adh2586.
+\bibitem{paper02} E.~Brynjolfsson, D.~Li, and L.~Raymond, ``Generative {AI} at work,'' \textit{The Quarterly Journal of Economics}, vol.~140, no.~2, pp.~889--942, 2025, doi: 10.1093/qje/qjae044.
+\bibitem{paper03} Z.~K. Cui, M.~Demirer, S.~Jaffe, L.~Musolff, S.~Peng, and T.~Salz, ``The effects of generative {AI} on high-skilled work: Evidence from three field experiments with software developers,'' \textit{Management Science}, vol.~72, no.~11, pp.~9408--9420, 2026, doi: 10.1287/mnsc.2025.00535.
+\bibitem{paper05} E.~Paradis, K.~Grey, Q.~Madison, D.~Nam, A.~Macvean, V.~Meimand, N.~Zhang, B.~Ferrari-Church, and S.~Chandra, ``How much does {AI} impact development speed? {A}n enterprise-based randomized controlled trial,'' in \textit{Proc. IEEE/ACM 47th Int. Conf. Software Engineering: Software Engineering in Practice (ICSE-SEIP)}, 2025, doi: 10.1109/ICSE-SEIP66354.2025.00060.
+\bibitem{paper39} L.~Gambacorta, H.~Qiu, S.~Shan, and D.~M. Rees, ``Generative {AI} and labour productivity: A field experiment on coding,'' BIS Working Papers 1208, Bank for International Settlements, 2024.
+\bibitem{paper36} L.~Sun and L.~Zhou, ``Does generative artificial intelligence improve the academic achievement of college students? {A} meta-analysis,'' \textit{Journal of Educational Computing Research}, vol.~62, no.~7, pp.~1676--1713, 2024, doi: 10.1177/07356331241277937.
+\bibitem{paper37} S.~Chen and A.~C.~K. Cheung, ``Effect of generative artificial intelligence on university students' learning outcomes: A systematic review and meta-analysis,'' \textit{Educational Research Review}, vol.~49, p.~100737, 2025, doi: 10.1016/j.edurev.2025.100737.
+\bibitem{paper38} R.~Deng, M.~Jiang, X.~Yu, Y.~Lu, and S.~Liu, ``Does {ChatGPT} enhance student learning? {A} systematic review and meta-analysis of experimental studies,'' \textit{Computers \& Education}, vol.~227, p.~105224, 2025, doi: 10.1016/j.compedu.2024.105224.
+\bibitem{paper04} E.~W. Dillon, S.~Jaffe, N.~Immorlica, and C.~T. Stanton, ``Shifting work patterns with generative {AI},'' NBER Working Paper 33795, National Bureau of Economic Research, 2025, doi: 10.3386/w33795.
+\bibitem{paper40} A.~E. Connell~Pensky, J.~H. Usdan, and H.~Chang, ``Generative {AI}'s impact on graduate student professional writing productivity and quality,'' \textit{International Journal of Artificial Intelligence in Education}, vol.~35, no.~6, pp.~4057--4082, 2025, doi: 10.1007/s40593-025-00528-z.
+\bibitem{hedges1981} L.~V. Hedges, ``Distribution theory for {Glass's} estimator of effect size and related estimators,'' \textit{Journal of Educational Statistics}, vol.~6, no.~2, pp.~107--128, 1981, doi: 10.3102/10769986006002107.
+\bibitem{bh1995} Y.~Benjamini and Y.~Hochberg, ``Controlling the false discovery rate: A practical and powerful approach to multiple testing,'' \textit{Journal of the Royal Statistical Society: Series B (Methodological)}, vol.~57, no.~1, pp.~289--300, 1995, doi: 10.1111/j.2517-6161.1995.tb02031.x.
+\bibitem{long2000} J.~S. Long and L.~H. Ervin, ``Using heteroscedasticity consistent standard errors in the linear regression model,'' \textit{The American Statistician}, vol.~54, no.~3, pp.~217--224, 2000, doi: 10.1080/00031305.2000.10474549.
+\bibitem{mccullagh1980} P.~McCullagh, ``Regression models for ordinal data,'' \textit{Journal of the Royal Statistical Society: Series B (Methodological)}, vol.~42, no.~2, pp.~109--142, 1980, doi: 10.1111/j.2517-6161.1980.tb01109.x.
+\bibitem{hoerl1970} A.~E. Hoerl and R.~W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' \textit{Technometrics}, vol.~12, no.~1, pp.~55--67, 1970, doi: 10.1080/00401706.1970.10488634.
+\bibitem{breiman2001} L.~Breiman, ``Random forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001, doi: 10.1023/A:1010933404324.
+\bibitem{geurts2006} P.~Geurts, D.~Ernst, and L.~Wehenkel, ``Extremely randomized trees,'' \textit{Machine Learning}, vol.~63, no.~1, pp.~3--42, 2006, doi: 10.1007/s10994-006-6226-1.
+\bibitem{friedman2001} J.~H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{The Annals of Statistics}, vol.~29, no.~5, pp.~1189--1232, 2001, doi: 10.1214/aos/1013203451.
+\bibitem{pedregosa2011} F.~Pedregosa, G.~Varoquaux, A.~Gramfort, V.~Michel, B.~Thirion, O.~Grisel, M.~Blondel, P.~Prettenhofer, R.~Weiss, V.~Dubourg, J.~Vanderplas, A.~Passos, D.~Cournapeau, M.~Brucher, M.~Perrot, and {\'E}.~Duchesnay, ``Scikit-learn: Machine learning in {Python},'' \textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+\bibitem{varma2006} S.~Varma and R.~Simon, ``Bias in error estimation when using cross-validation for model selection,'' \textit{BMC Bioinformatics}, vol.~7, p.~91, 2006, doi: 10.1186/1471-2105-7-91.
+\bibitem{akiba2019} T.~Akiba, S.~Sano, T.~Yanase, T.~Ohta, and M.~Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' in \textit{Proc. 25th ACM SIGKDD Int. Conf. Knowledge Discovery \& Data Mining}, pp.~2623--2631, 2019, doi: 10.1145/3292500.3330701.
+\bibitem{frank2001} E.~Frank and M.~Hall, ``A simple approach to ordinal classification,'' in \textit{Machine Learning: ECML 2001}, vol.~2167 of \textit{Lecture Notes in Computer Science}, pp.~145--156, Springer, 2001, doi: 10.1007/3-540-44795-4\_13.
+\bibitem{nadeau2003} C.~Nadeau and Y.~Bengio, ``Inference for the generalization error,'' \textit{Machine Learning}, vol.~52, no.~3, pp.~239--281, 2003, doi: 10.1023/A:1024068626366.
+\bibitem{lundberg2017} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \textit{Advances in Neural Information Processing Systems 30 (NeurIPS)}, pp.~4765--4774, 2017.
+\end{thebibliography}
+\end{document}
